@@ -1,0 +1,15 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Cài dependencies trước (cache layer)
+COPY package*.json ./
+RUN npm ci
+
+# Copy source
+COPY . .
+
+EXPOSE 5173
+
+# Chạy server development
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

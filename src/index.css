@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --color-primary-500: #e38a82;
+  --color-primary-600: #d67a73;
+  --color-secondary-500: #c98877;
+  --color-text-main: #2c2f31;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #fcfaf8;
+  color: var(--color-text-main);
+}
+
+@layer base {
+  a[href]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:not(:disabled):not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  input[type="button"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="reset"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* React Datepicker Custom Styles */
+.react-datepicker-wrapper {
+  width: 100%;
+}
+
+.react-datepicker {
+  font-family: inherit;
+  border-radius: 1.5rem !important;
+  border: none !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+  padding: 0.5rem;
+}
+
+.react-datepicker__header {
+  background-color: white !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  border-top-left-radius: 1.5rem !important;
+  border-top-right-radius: 1.5rem !important;
+  padding-top: 1rem !important;
+}
+
+.react-datepicker__day--selected {
+  background-color: #b57362 !important;
+  border-radius: 0.75rem !important;
+}
+
+.react-datepicker__day:hover {
+  border-radius: 0.75rem !important;
+}
+
+.react-datepicker__triangle {
+  display: none !important;
+}
