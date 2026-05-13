@@ -6,15 +6,17 @@ set -e
 # Example run command:
 # sh scripts/run_migration_prod.sh "postgresql://postgres.xxx:password@aws-0-us-east-1.pooler.supabase.com:5432/postgres"
 
-# Ưu tiên lấy từ tham số truyền vào, nếu không có thì đọc từ .env
+# Tải tất cả biến từ .env (nếu có)
+if [ -f .env ]; then
+  echo "💡 Đang tải cấu hình từ .env..."
+  export $(grep -v '^#' .env | tr -d '\r' | xargs)
+fi
+
+# Ưu tiên lấy từ tham số truyền vào
 DB_URL="$1"
 
-if [ -z "$DB_URL" ]; then
-  if [ -f .env ]; then
-    echo "💡 Không có tham số truyền vào, đang đọc cấu hình từ .env..."
-    # Đọc biến SUPABASE_DB_URL từ file .env
-    DB_URL=$(grep '^SUPABASE_DB_URL=' .env | cut -d '=' -f2 | tr -d '"' | tr -d "'")
-  fi
+if [ -z "$DB_URL" ] && [ ! -z "$SUPABASE_DB_URL" ]; then
+  DB_URL="$SUPABASE_DB_URL"
 fi
 
 if [ -z "$DB_URL" ]; then
@@ -42,7 +44,10 @@ fi
 echo "=========================================================="
 echo "    LANDING PAGE MIGRATION - PRODUCTION                   "
 echo "=========================================================="
-echo "Máy Chủ URL: $DB_URL"
+# Lệnh psql không hỗ trợ các tham số như pgbouncer=true, ta cần cắt bỏ phần query string
+DB_URL="${DB_URL%%\?*}"
+
+echo "Máy Chủ URL (đã chuẩn hóa): $DB_URL"
 echo ""
 
 # Đường dẫn tới thư mục migrations
@@ -66,7 +71,8 @@ for SQL_FILE in $FILES; do
     psql "$DB_URL" -f "$SQL_FILE"
   elif command -v docker >/dev/null 2>&1; then
     echo "💡 Gợi ý: Không tìm thấy lệnh psql, đang sử dụng Docker để thực thi..."
-    MSYS_NO_PATHCONV=1 docker run --rm -i -v "$(pwd):/app" -w /app postgres psql "$DB_URL" < "$SQL_FILE"
+    export MSYS_NO_PATHCONV=1
+    docker run --rm -i postgres psql "$DB_URL" < "$SQL_FILE"
   else
     echo "❌ Lỗi: Bạn cần cài đặt lệnh psql hoặc Docker để thực thi file .sql"
     exit 1

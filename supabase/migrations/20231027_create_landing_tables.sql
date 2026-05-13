@@ -55,7 +55,6 @@ CREATE TABLE IF NOT EXISTS landing_combos (
     is_hot BOOLEAN DEFAULT false,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
-);
 
 -- Ensure columns exist (for existing tables)
 DO $$ 
